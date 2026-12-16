@@ -1915,6 +1915,11 @@ func (m *Manager) pickNextMixedWithLazyDiscovery(ctx context.Context, providers 
 		providers = filtered
 	}
 	auth, executor, provider, errPick := m.pickNextMixed(ctx, providers, routeModel, pickOpts, tried)
+	if errPick == nil && len(providers) == 1 && provider == "codex" {
+		if errProbe := m.claimTransientProbe(ctx, auth, routeModel, pickOpts); errProbe != nil {
+			return nil, nil, "", errProbe
+		}
+	}
 	if errPick == nil || isSchedulerRejectError(errPick) || ctx == nil || ctx.Err() != nil || !slices.Contains(providers, "antigravity") {
 		return auth, executor, provider, errPick
 	}
